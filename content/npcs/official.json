@@ -5,7 +5,7 @@
   "A row with a criterion and a 'kept' note is a quest NPC the capturing character could not see there (Jondo's own quest data sends the player to it on this map); it is kept, gated by the quest."
  ],
  "maps": [
-    {
+  {
    "map": 3333,
    "pos": [
     6,
@@ -5937,6 +5937,13 @@
      "criterion": "Qa=1423&Qo=7903",
      "name": "Mina Perigosa",
      "kept": "authored in Jondo, not shown to the capturing character"
+    },
+    {
+     "npc": 7501,
+     "cell": 473,
+     "orientation": 3,
+     "name": "Gladiagob",
+     "kept": "authored in Jondo: Kolizeum galets, pepites & tresors archeologiques vendor"
     }
    ]
   },
@@ -17927,9 +17934,27 @@
     -26
    ],
    "spawns": [
-     { "cell": 315, "criterion": "Qa=2157&Qo>16630&PO=23317&Qo<16633&CS>499&Ue!-21573301", "npc": 5737, "orientation": 3, "kept": "authored in Jondo, not shown to the capturing character: Murikase of «Présence d'esprits» (2157), the wall on the bridge [16,-26], then its double and its pieces (Dofus pour les noobs, https://www.dofuspourlesnoobs.com/presence-d-esprits.html). INFERRED cell." },
-     { "cell": 315, "criterion": "Qa=2157&Qo>16630&PO=23317&Qo<16633&CS>499&Ue=-21573301&Ue!-21573302", "npc": 5756, "orientation": 3, "kept": "authored in Jondo, not shown to the capturing character: Murikase of «Présence d'esprits» (2157), the wall on the bridge [16,-26], then its double and its pieces (Dofus pour les noobs, https://www.dofuspourlesnoobs.com/presence-d-esprits.html). INFERRED cell." },
-     { "cell": 315, "criterion": "Qa=2157&Qo>16630&PO=23317&Qo<16633&CS>499&Ue=-21573302", "npc": 5757, "orientation": 3, "kept": "authored in Jondo, not shown to the capturing character: Murikase of «Présence d'esprits» (2157), the wall on the bridge [16,-26], then its double and its pieces (Dofus pour les noobs, https://www.dofuspourlesnoobs.com/presence-d-esprits.html). INFERRED cell." }
+    {
+     "cell": 315,
+     "criterion": "Qa=2157&Qo>16630&PO=23317&Qo<16633&CS>499&Ue!-21573301",
+     "npc": 5737,
+     "orientation": 3,
+     "kept": "authored in Jondo, not shown to the capturing character: Murikase of «Présence d'esprits» (2157), the wall on the bridge [16,-26], then its double and its pieces (Dofus pour les noobs, https://www.dofuspourlesnoobs.com/presence-d-esprits.html). INFERRED cell."
+    },
+    {
+     "cell": 315,
+     "criterion": "Qa=2157&Qo>16630&PO=23317&Qo<16633&CS>499&Ue=-21573301&Ue!-21573302",
+     "npc": 5756,
+     "orientation": 3,
+     "kept": "authored in Jondo, not shown to the capturing character: Murikase of «Présence d'esprits» (2157), the wall on the bridge [16,-26], then its double and its pieces (Dofus pour les noobs, https://www.dofuspourlesnoobs.com/presence-d-esprits.html). INFERRED cell."
+    },
+    {
+     "cell": 315,
+     "criterion": "Qa=2157&Qo>16630&PO=23317&Qo<16633&CS>499&Ue=-21573302",
+     "npc": 5757,
+     "orientation": 3,
+     "kept": "authored in Jondo, not shown to the capturing character: Murikase of «Présence d'esprits» (2157), the wall on the bridge [16,-26], then its double and its pieces (Dofus pour les noobs, https://www.dofuspourlesnoobs.com/presence-d-esprits.html). INFERRED cell."
+    }
    ]
   },
   {
@@ -21123,15 +21148,14 @@
      "cell": 411,
      "orientation": 7,
      "name": "Rathrosk",
-     "criterion": "((Qo>13942|(OA=1378&OA=644&OA=1678&OA=1677))&(Qa!1991|Qo<14068))|(Qa=2409&Qo<18081&Ue=-2050011&Pm=192414726)"
+     "criterion": "Qo>13942&(Qa!1991|Qo<14068)"
     },
     {
      "npc": 4325,
      "cell": 356,
      "orientation": 1,
-     "criterion": "(Qf=1962&PZ=1)|Qa=2192|Qf=2192|Qa=1424|Qa=1725|Qa=1728|Qa=1960|Qa=1962|Qa=2420|Qa=2479",
      "name": "Fallanster",
-     "kept": "gives quest [2192] here; shown once it can be started (its start criterion), under way or done; also while a quest that sends the player to talk to him here is under way (1424, 1725, 1728, 1960, 1962, 2420, 2479)"
+     "kept": "needed in the council chamber for quests 1960, 1962, 1424 and 2192"
     }
    ]
   },

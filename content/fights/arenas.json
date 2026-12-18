@@ -1,132 +1,761 @@
 {
-  "_": [
-    "Which arena a roleplay map's fights are held on, where somebody has settled it.",
-    "",
-    "The rule in MapManager.ResolveArenaMapId works the arena out - same subarea, (0,0), the",
-    "arena flag, a small id offset - and it is right for Astrub and Incarnam, where it was",
-    "checked. It is wrong for the kanojedos: the Amakna one at 99090957 fights on 99222029,",
-    "an offset of 131,072, which no small-delta rule finds, so the resolver fell back to",
-    "'any arena of the subarea' and picked one by hash. Anything written here wins over the",
-    "rule, and is read off a capture: the jru that follows the fight's start names the arena,",
-    "and the jru that follows its end names the map you are put back on.",
-    "",
-    "  { \"name\": \"...\", \"maps\": [roleplay maps], \"arenas\": [boards], \"why\": \"...\" }",
-    "",
-    "«maps» - «arenas»: one board is that board, multiple arenas mean any can be picked from the",
-    "pool, determined by hash (for instance all underground maps in a specific subzone)",
-    "",
-    "«pools»: the arenas the rest of a subarea fights on",
-    "",
-    "«twins»: a quest room with no capture, whose own board is plain to see -- a map at (0,0)",
-    "with the arena flag, next to it in ids and drawn with the same scenery (tools/dibujar_mapa.py)",
-    "-- where the rule takes another: a twin of another subarea, or one with a name. A measured",
-    "arena goes first.",
-    "",
-    "«seen»: a map no capture covers, whose fight a video of the official game shows: the board",
-    "seen there, matched cell for cell against the fight cells of every arena (datos/",
-    "map_fight_cells.json). The official game always sends a map to the same arena (the 14 starts",
-    "of 146802688 above all went to one of its subarea's 18), so one fight seen is the pairing.",
-    "Weaker than a capture: a capture that says otherwise replaces it. It goes before the twins.",
-    "",
-    "Priority order :",
-    "   arenas (measured arenas, see below)",
-    "   twins/seen (quest rooms, see below)",
-    "   exceptions (dungeon maps, anomalies, see MapManager.ResolveArenaMapId)",
-    "   named battle maps (not present in this file, see world.db and MapManager.ResolveArenaMapId)",
-    "   pools for whole subarea (pool of 5 battle maps defaulted for any area present in the zone, see below)",
-    "   default battle map seaching (if no pool provided : unnamed battle maps, delta id finding - see MapManager.ResolveArenaMapId)"
-  ],
-  "arenas": [
-    {"_": "Amakna Village subzones"},
-    { "name": "Kanojedo [0,0]", "maps": [99090957], "arenas": [99222029], "why": "Specific battle map" },
-    { "name": "Marketplace [0,1]", "maps": [88212246], "arenas": [88080673], "why": "Specific battle map" },
-    { "name": "PvP Map [-1,0]", "maps": [88212759], "arenas": [88212769], "why": "Specific battle map" },
-    { "name": "Amakna Village Workshops", "maps": [99353600, 99353610, 99353612, 99354634, 99356672, 99356680, 99356682, 99357704], "arenas": [99359744], "why": "Subzone in Amakna Village" },
-    { "name": "Amakna Village Houses", "maps": [99090945, 99090953, 99092997, 99094021, 99095051, 99096067, 99096069, 99357696], "arenas": [99222533], "why": "Subzone in Amakna Village" },
-    { "name": "Amakna Village Small Rooms", "maps": [99094029, 99096073, 99357708], "arenas": [119018498], "why": "Subzone in Amakna Village" },
-    { "name": "Amakna Inn [2,-1]", "maps": [99091977, 99093001, 99094025, 99095049], "arenas": [99098121], "why": "Subzone in Amakna Village" },
-    { "name": "Amakna Library [4,1]", "maps": [99091969, 99092993], "arenas": [99222531], "why": "Subzone in Amakna Village" },
-    { "name": "Iop Temple - Dopeul room [1,3]", "maps": [183762956, 183762958], "arenas": [183762963], "why": "Subzone in Amakna Village" },
-    { "name": "Iop Temple - Statue room [1,3]", "maps": [183762952, 183762954], "arenas": [183895560], "why": "Subzone in Amakna Village" },
-    { "name": "Amakna Village underground maps", "maps": [99357706], "arenas": [99358724, 99358726, 99358728, 99358730, 99358732], "why": "Subzone in Amakna Village" },
-    {},
-    {"_": "Crackler Mountains subzones"},
-    { "name": "Zobal Temple indoor [1,-8]", "maps": [69206016, 69207040, 69208064, 69209088], "arenas": [69207043], "why": "Cannot differentiate outdoor Zobal Temple zones from indoor" },
-    { "name": "Guild Temple [0,-8]", "maps": [106168320, 106169344], "arenas": [106168322], "why": "Subzone in Crackler Mountain" },
-    { "name": "Hidden map for Loud Aure Quiet quest [-5,-9]", "maps": [195298312], "arenas": [195298319], "why": "Specific battle map" },
-    { "name": "Mine [0,-8]", "maps": [4456450], "arenas": [4589570], "why": "Specific battle map" },
-    { "name": "Crackler Mountain underground maps", "maps": [4456448, 4459522, 4457474], "arenas": [4588545, 4588547, 4588549, 4588551, 4588801], "why": "Subzone in Crackler Mountain" },
-    {},
-    {"_": "General captures"},
-    { "name": "Hall of Champions (Ocra)", "maps": [146801922], "arenas": [146803972], "why": "6 starts and 7 returns across the Clases/Ocra captures" },
-    { "name": "Hall of Champions", "maps": [146802688], "arenas": [146804996], "why": "14 starts and 20 returns across the Clases captures" },
-    { "name": "Militia Tower", "maps": [192415754], "arenas": [192419850], "why": "3 starts and 4 returns across the Clases captures" },
-    { "name": "Tutorial: Celestial Poutch Platform", "maps": [241438721], "arenas": [241438725], "why": "the guided tutorial's celestial puch: the capture of the whole tutorial, hqa on 241438721, jru 241438725, and jru 241438721 after the win" },
-    { "name": "Tutorial: Celestial Gobball Paddock", "maps": [241439745], "arenas": [241439749], "why": "the guided tutorial's celestial gobball and gobbly: the same capture, jru 241439749 and back to 241439745" },
-    { "name": "Tutorial: Master Darmas' chafers", "maps": [241441793], "arenas": [241441797], "why": "the guided tutorial's chafers with Master Darmas: the same capture, jru 241441797 and back to 241441793" },
-    { "name": "[-28,-54] reconnect capture", "maps": [212602887], "arenas": [212736260], "why": "3 starts and the return in the Combate capture of entering, disconnecting and reconnecting to a fight at [-28,-54]" }
-  ],
-  "seen": [
-    { "map": 190580740, "arena": 190710788, "seen": "«C'est pour ta pomme» (1971): the apple thieves' fight by their cart at [7,-10] (Astrub Meadows, 173), in a video of the official Dofus 3 (https://youtu.be/UTBvYmjoP0w?t=420). Its board matches 190710788 best of the 3,357 arenas (0.655 of its fight cells; then 190711810 0.547 and 190711808 0.545 of the subarea's five), and a one-cell shift matches worse. The subarea's arenas have no small id offset to the meadow, so the rule fell back to its hash and took 190710784 (0.428). No capture of this fight: a capture that names another arena replaces this one" }
-  ],
-  "twins": [
-    { "map": 183241218, "arena": 183243778, "why": "«Examen de paso» (1906): the ailurophile alchemist's cave under the abandoned house [-54,14] (Oscura Jungla), fought on its candles, cushions and milk bowl; the twin is filed under the fight maps' subarea (1036), so the rule took a jungle hut of the subarea (88607750)" },
-    { "map": 183239170, "arena": 183243776, "why": "«Examen de paso» (1906): the Enutrof temple's coffin room down the ladder [-1,-4]; the twin bears the room's name, «Enutrof Temple», which the rule leaves out, and it took an arena of Amakna's village" },
-    { "map": 195300356, "arena": 195302661, "why": "The Vilinsekts' hideout (2049): the board of the guide's picture. Dofus pour les noobs («S'armer contre le destin»)." },
-    { "map": 195301378, "arena": 195303936, "why": "First room of Galaethiel's prison (2049): the board of the guide's picture. Dofus pour les noobs («S'armer contre le destin»)." },
-    { "map": 195301376, "arena": 195304194, "why": "Second room of Galaethiel's prison (2049): the board of the guide's picture. Dofus pour les noobs («S'armer contre le destin»)." },
-    { "map": 238683394, "arena": 238685442, "why": "The Dream Market, where the kerdes of 2049 attack: the arena drawn on that very room." },
-    { "map": 183239170, "arena": 183243776, "why": "«Examen de paso» (1906): the Enutrof temple's coffin room down the ladder [-1,-4]; the twin bears the room's name, «Enutrof Temple», which the rule leaves out, and it took an arena of Amakna's village" },
-    { "map": 54537249, "arena": 54539297, "why": "The room's own board of 542: beside it in number and with the same floor (100% of the fight cells of both). The rule took 54535204." },
-    { "map": 104858115, "arena": 104990211, "why": "The room's own board of 162: beside it in number and with the same floor (90% of the fight cells of both). The rule took 104858373." },
-    { "map": 119015426, "arena": 119018498, "why": "The room's own board of 1998: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (89% of the fight cells of both). The rule took 99485190." },
-    { "map": 121899268, "arena": 121902340, "why": "The room's own board of 29, 30, 32, 33, 34, 35, 115, 116, 117, 118, 119, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 1289, 1290, 1291, 1292, 1293, 1332, 1430, 1434, 1435, 1436, 1437, 1446, 1447, 1448, 1449, 1450, 1451, 1452, 1453, 1454, 1455, 1518, 1519, 1520: beside it in number and with the same floor (98% of the fight cells of both). The rule took 121897226." },
-    { "map": 126618624, "arena": 126618884, "why": "The room's own board of 1477: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (93% of the fight cells of both). The rule took 126225168." },
-    { "map": 126878209, "arena": 126878467, "why": "The room's own board of 1481: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (86% of the fight cells of both). The rule took 126225168." },
-    { "map": 130287616, "arena": 130287620, "why": "The room's own board of 1513: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (82% of the fight cells of both). The rule took 130285572." },
-    { "map": 131863044, "arena": 131865604, "why": "The room's own board: beside it in number and with the same floor (100% of the fight cells of both). The rule took 131864580." },
-    { "map": 145228303, "arena": 145359887, "why": "The room's own board of 2078: beside it in number and with the same floor (92% of the fight cells of both). The rule took 145230859." },
-    { "map": 146146562, "arena": 146146566, "why": "The room's own board of 1584: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (89% of the fight cells of both). The rule took 145492227." },
-    { "map": 150214662, "arena": 150209544, "why": "The room's own board of 79, 1512: beside it in number and with the same floor (91% of the fight cells of both). The rule took 150208520." },
-    { "map": 152836096, "arena": 152836100, "why": "The room's own board of 1635: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (94% of the fight cells of both). The rule took 152830980." },
-    { "map": 153356292, "arena": 153486336, "why": "The room's own board: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (75% of the fight cells of both). The rule took 153885696." },
-    { "map": 154141187, "arena": 154141190, "why": "The room's own board: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (100% of the fight cells of both). The rule took 154144769." },
-    { "map": 168560642, "arena": 168562690, "why": "The room's own board of 1732, 1749: beside it in number and with the same floor (81% of the fight cells of both). The rule took 168691714." },
-    { "map": 168820748, "arena": 168824844, "why": "The room's own board: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (97% of the fight cells of both). The rule took 168953872." },
-    { "map": 170132486, "arena": 170135046, "why": "The room's own board of 1741: beside it in number and with the same floor (74% of the fight cells of both). The rule took 168691712." },
-    { "map": 171180034, "arena": 171312642, "why": "The room's own board of 1789: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (82% of the fight cells of both). The rule took 57149447." },
-    { "map": 173934340, "arena": 173801732, "why": "The room's own board of 1818: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (81% of the fight cells of both). The rule took 173937669." },
-    { "map": 173936388, "arena": 173936391, "why": "The room's own board of 1815: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (81% of the fight cells of both). The rule took 173937669." },
-    { "map": 175113218, "arena": 175244802, "why": "The room's own board of 1827, 1835: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (94% of the fight cells of both). The rule took 175114499." },
-    { "map": 175115264, "arena": 175115523, "why": "The room's own board of 1828: beside it in number and with the same floor (93% of the fight cells of both). The rule took 175114499." },
-    { "map": 176819459, "arena": 176819463, "why": "The room's own board: beside it in number and with the same floor (81% of the fight cells of both). The rule took 176822275." },
-    { "map": 178522112, "arena": 178524672, "why": "The room's own board of 527: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (75% of the fight cells of both). The rule took 178652674." },
-    { "map": 181403648, "arena": 181403907, "why": "The room's own board of 1876: beside it in number and with the same floor (91% of the fight cells of both). The rule took 181407236." },
-    { "map": 181404680, "arena": 181407240, "why": "The room's own board of 1865: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (79% of the fight cells of both). The rule took 180488704." },
-    { "map": 183501836, "arena": 183504396, "why": "The room's own board of 1909: beside it in number and with the same floor (75% of the fight cells of both). The rule took 183508996." },
-    { "map": 183769094, "arena": 183769350, "why": "The room's own board of 2202: beside it in number and with the same floor (97% of the fight cells of both). The rule took 183769347." },
-    { "map": 186646534, "arena": 186779142, "why": "The room's own board: beside it in number and with the same floor (100% of the fight cells of both). The rule took 186394112." },
-    { "map": 188483080, "arena": 188615688, "why": "The room's own board: beside it in number and with the same floor (90% of the fight cells of both). The rule took 188482063." },
-    { "map": 188486154, "arena": 188487690, "why": "The room's own board of 1960: beside it in number and with the same floor (85% of the fight cells of both). The rule took 188484111." },
-    { "map": 192676866, "arena": 192808960, "why": "The room's own board: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (76% of the fight cells of both). The rule took 192808964." },
-    { "map": 194775046, "arena": 194775051, "why": "The room's own board of 2019: beside it in number and with the same floor (81% of the fight cells of both). The rule took 194779140." },
-    { "map": 195297286, "arena": 195432966, "why": "The room's own board of 2041: beside it in number and with the same floor (84% of the fight cells of both). The rule took 195302659." },
-    { "map": 201590787, "arena": 201590793, "why": "The room's own board of 2111: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (81% of the fight cells of both). The rule took 201589769." },
-    { "map": 202899459, "arena": 203032066, "why": "The room's own board of 2121: beside it in number and with the same floor (92% of the fight cells of both). The rule took 203032068." },
-    { "map": 204212224, "arena": 204212231, "why": "The room's own board of 2135: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (85% of the fight cells of both). The rule took 184812557." },
-    { "map": 207356928, "arena": 207357187, "why": "The room's own board: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (93% of the fight cells of both). The rule took 209585672." },
-    { "map": 207619084, "arena": 207750666, "why": "The room's own board of 2198: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (81% of the fight cells of both). The rule took 209586692." },
-    { "map": 210764548, "arena": 210767105, "why": "The room's own board of 2201: beside it in number and with the same floor (99% of the fight cells of both). The rule took 210767108." },
-    { "map": 215222272, "arena": 215222531, "why": "The room's own board of 2409: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (73% of the fight cells of both). The rule took 200279299. The guide's picture shows the fight on the ruins (Dofus pour les noobs, «Au détour d'un rêve perdu»)." },
-    { "map": 219152644, "arena": 219152647, "why": "The room's own board: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (95% of the fight cells of both). The rule took 213912836." },
-    { "map": 224922626, "arena": 224925188, "why": "The room's own board of 2479: beside it in number and with the same floor (93% of the fight cells of both). The rule took 224920834." },
-    { "map": 227278850, "arena": 227282946, "why": "The room's own board of 2473: beside it in number and with the same floor (72% of the fight cells of both). The rule took 227283972." },
-    { "map": 227279874, "arena": 227283970, "why": "The room's own board of 2473: beside it in number and with the same floor (78% of the fight cells of both). The rule took 227283972." },
-    { "map": 227280132, "arena": 227283204, "why": "The room's own board of 2472: beside it in number and with the same floor (78% of the fight cells of both). The rule took 227280896." },
-    { "map": 227280644, "arena": 227284228, "why": "The room's own board of 2472: beside it in number and with the same floor (84% of the fight cells of both). The rule took 227280896." }
-  ],
-  "pools": [
-    { "subArea": 10, "arenas": [88217867, 88217869, 88217871, 88217873, 88217875], "why": "Amakna Village outdoor maps" },
-    { "subArea": 2, "arenas": [185992192, 185992194, 185992196, 185992198, 185992200], "why": "Crackler Mountain outdoor maps" }
-  ]
+ "_": [
+  "Which arena a roleplay map's fights are held on, where somebody has settled it.",
+  "",
+  "The rule in MapManager.ResolveArenaMapId works the arena out - same subarea, (0,0), the",
+  "arena flag, a small id offset - and it is right for Astrub and Incarnam, where it was",
+  "checked. It is wrong for the kanojedos: the Amakna one at 99090957 fights on 99222029,",
+  "an offset of 131,072, which no small-delta rule finds, so the resolver fell back to",
+  "'any arena of the subarea' and picked one by hash. Anything written here wins over the",
+  "rule, and is read off a capture: the jru that follows the fight's start names the arena,",
+  "and the jru that follows its end names the map you are put back on.",
+  "",
+  "  { \"name\": \"...\", \"maps\": [roleplay maps], \"arenas\": [boards], \"why\": \"...\" }",
+  "",
+  "«maps» - «arenas»: one board is that board, multiple arenas mean any can be picked from the",
+  "pool, determined by hash (for instance all underground maps in a specific subzone)",
+  "",
+  "«pools»: the arenas the rest of a subarea fights on",
+  "",
+  "«twins»: a quest room with no capture, whose own board is plain to see -- a map at (0,0)",
+  "with the arena flag, next to it in ids and drawn with the same scenery (tools/dibujar_mapa.py)",
+  "-- where the rule takes another: a twin of another subarea, or one with a name. A measured",
+  "arena goes first.",
+  "",
+  "«seen»: a map no capture covers, whose fight a video of the official game shows: the board",
+  "seen there, matched cell for cell against the fight cells of every arena (datos/",
+  "map_fight_cells.json). The official game always sends a map to the same arena (the 14 starts",
+  "of 146802688 above all went to one of its subarea's 18), so one fight seen is the pairing.",
+  "Weaker than a capture: a capture that says otherwise replaces it. It goes before the twins.",
+  "",
+  "Priority order :",
+  "   arenas (measured arenas, see below)",
+  "   twins/seen (quest rooms, see below)",
+  "   exceptions (dungeon maps, anomalies, see MapManager.ResolveArenaMapId)",
+  "   named battle maps (not present in this file, see world.db and MapManager.ResolveArenaMapId)",
+  "   pools for whole subarea (pool of 5 battle maps defaulted for any area present in the zone, see below)",
+  "   default battle map seaching (if no pool provided : unnamed battle maps, delta id finding - see MapManager.ResolveArenaMapId)"
+ ],
+ "arenas": [
+  {
+   "_": "Amakna Village subzones"
+  },
+  {
+   "name": "Kanojedo [0,0]",
+   "maps": [
+    99090957
+   ],
+   "arenas": [
+    99222029
+   ],
+   "why": "Specific battle map"
+  },
+  {
+   "name": "Marketplace [0,1]",
+   "maps": [
+    88212246
+   ],
+   "arenas": [
+    88080673
+   ],
+   "why": "Specific battle map"
+  },
+  {
+   "name": "PvP Map [-1,0]",
+   "maps": [
+    88212759
+   ],
+   "arenas": [
+    88212769
+   ],
+   "why": "Specific battle map"
+  },
+  {
+   "name": "Amakna Village Workshops",
+   "maps": [
+    99353600,
+    99353610,
+    99353612,
+    99354634,
+    99356672,
+    99356680,
+    99356682,
+    99357704
+   ],
+   "arenas": [
+    99359744
+   ],
+   "why": "Subzone in Amakna Village"
+  },
+  {
+   "name": "Amakna Village Houses",
+   "maps": [
+    99090945,
+    99090953,
+    99092997,
+    99094021,
+    99095051,
+    99096067,
+    99096069,
+    99357696
+   ],
+   "arenas": [
+    99222533
+   ],
+   "why": "Subzone in Amakna Village"
+  },
+  {
+   "name": "Amakna Village Small Rooms",
+   "maps": [
+    99094029,
+    99096073,
+    99357708
+   ],
+   "arenas": [
+    119018498
+   ],
+   "why": "Subzone in Amakna Village"
+  },
+  {
+   "name": "Amakna Inn [2,-1]",
+   "maps": [
+    99091977,
+    99093001,
+    99094025,
+    99095049
+   ],
+   "arenas": [
+    99098121
+   ],
+   "why": "Subzone in Amakna Village"
+  },
+  {
+   "name": "Amakna Library [4,1]",
+   "maps": [
+    99091969,
+    99092993
+   ],
+   "arenas": [
+    99222531
+   ],
+   "why": "Subzone in Amakna Village"
+  },
+  {
+   "name": "Iop Temple - Dopeul room [1,3]",
+   "maps": [
+    183762956,
+    183762958
+   ],
+   "arenas": [
+    183762963
+   ],
+   "why": "Subzone in Amakna Village"
+  },
+  {
+   "name": "Iop Temple - Statue room [1,3]",
+   "maps": [
+    183762952,
+    183762954
+   ],
+   "arenas": [
+    183895560
+   ],
+   "why": "Subzone in Amakna Village"
+  },
+  {
+   "name": "Amakna Village underground maps",
+   "maps": [
+    99357706
+   ],
+   "arenas": [
+    99358724,
+    99358726,
+    99358728,
+    99358730,
+    99358732
+   ],
+   "why": "Subzone in Amakna Village"
+  },
+  {},
+  {
+   "_": "Crackler Mountains subzones"
+  },
+  {
+   "name": "Zobal Temple indoor [1,-8]",
+   "maps": [
+    69206016,
+    69207040,
+    69208064,
+    69209088
+   ],
+   "arenas": [
+    69207043
+   ],
+   "why": "Cannot differentiate outdoor Zobal Temple zones from indoor"
+  },
+  {
+   "name": "Guild Temple [0,-8]",
+   "maps": [
+    106168320,
+    106169344
+   ],
+   "arenas": [
+    106168322
+   ],
+   "why": "Subzone in Crackler Mountain"
+  },
+  {
+   "name": "Hidden map for Loud Aure Quiet quest [-5,-9]",
+   "maps": [
+    195298312
+   ],
+   "arenas": [
+    195298319
+   ],
+   "why": "Specific battle map"
+  },
+  {
+   "name": "Mine [0,-8]",
+   "maps": [
+    4456450
+   ],
+   "arenas": [
+    4589570
+   ],
+   "why": "Specific battle map"
+  },
+  {
+   "name": "Crackler Mountain underground maps",
+   "maps": [
+    4456448,
+    4459522,
+    4457474
+   ],
+   "arenas": [
+    4588545,
+    4588547,
+    4588549,
+    4588551,
+    4588801
+   ],
+   "why": "Subzone in Crackler Mountain"
+  },
+  {},
+  {
+   "_": "General captures"
+  },
+  {
+   "name": "Hall of Champions (Ocra)",
+   "maps": [
+    146801922
+   ],
+   "arenas": [
+    146803972
+   ],
+   "why": "6 starts and 7 returns across the Clases/Ocra captures"
+  },
+  {
+   "name": "Hall of Champions",
+   "maps": [
+    146802688
+   ],
+   "arenas": [
+    146804996
+   ],
+   "why": "14 starts and 20 returns across the Clases captures"
+  },
+  {
+   "name": "Militia Tower",
+   "maps": [
+    192415754
+   ],
+   "arenas": [
+    192419850
+   ],
+   "why": "3 starts and 4 returns across the Clases captures"
+  },
+  {
+   "name": "Tutorial: Celestial Poutch Platform",
+   "maps": [
+    241438721
+   ],
+   "arenas": [
+    241438725
+   ],
+   "why": "the guided tutorial's celestial puch: the capture of the whole tutorial, hqa on 241438721, jru 241438725, and jru 241438721 after the win"
+  },
+  {
+   "name": "Tutorial: Celestial Gobball Paddock",
+   "maps": [
+    241439745
+   ],
+   "arenas": [
+    241439749
+   ],
+   "why": "the guided tutorial's celestial gobball and gobbly: the same capture, jru 241439749 and back to 241439745"
+  },
+  {
+   "name": "Tutorial: Master Darmas' chafers",
+   "maps": [
+    241441793
+   ],
+   "arenas": [
+    241441797
+   ],
+   "why": "the guided tutorial's chafers with Master Darmas: the same capture, jru 241441797 and back to 241441793"
+  },
+  {
+   "name": "[-28,-54] reconnect capture",
+   "maps": [
+    212602887
+   ],
+   "arenas": [
+    212736260
+   ],
+   "why": "3 starts and the return in the Combate capture of entering, disconnecting and reconnecting to a fight at [-28,-54]"
+  }
+ ],
+ "seen": [
+  {
+   "map": 190580740,
+   "arena": 190710788,
+   "seen": "«C'est pour ta pomme» (1971): the apple thieves' fight by their cart at [7,-10] (Astrub Meadows, 173), in a video of the official Dofus 3 (https://youtu.be/UTBvYmjoP0w?t=420). Its board matches 190710788 best of the 3,357 arenas (0.655 of its fight cells; then 190711810 0.547 and 190711808 0.545 of the subarea's five), and a one-cell shift matches worse. The subarea's arenas have no small id offset to the meadow, so the rule fell back to its hash and took 190710784 (0.428). No capture of this fight: a capture that names another arena replaces this one"
+  }
+ ],
+ "twins": [
+  {
+   "map": 183241218,
+   "arena": 183243778,
+   "why": "«Examen de paso» (1906): the ailurophile alchemist's cave under the abandoned house [-54,14] (Oscura Jungla), fought on its candles, cushions and milk bowl; the twin is filed under the fight maps' subarea (1036), so the rule took a jungle hut of the subarea (88607750)"
+  },
+  {
+   "map": 183239170,
+   "arena": 183243776,
+   "why": "«Examen de paso» (1906): the Enutrof temple's coffin room down the ladder [-1,-4]; the twin bears the room's name, «Enutrof Temple», which the rule leaves out, and it took an arena of Amakna's village"
+  },
+  {
+   "map": 195300356,
+   "arena": 195302661,
+   "why": "The Vilinsekts' hideout (2049): the board of the guide's picture. Dofus pour les noobs («S'armer contre le destin»)."
+  },
+  {
+   "map": 195301378,
+   "arena": 195303936,
+   "why": "First room of Galaethiel's prison (2049): the board of the guide's picture. Dofus pour les noobs («S'armer contre le destin»)."
+  },
+  {
+   "map": 195301376,
+   "arena": 195304194,
+   "why": "Second room of Galaethiel's prison (2049): the board of the guide's picture. Dofus pour les noobs («S'armer contre le destin»)."
+  },
+  {
+   "map": 238683394,
+   "arena": 238685442,
+   "why": "The Dream Market, where the kerdes of 2049 attack: the arena drawn on that very room."
+  },
+  {
+   "map": 183239170,
+   "arena": 183243776,
+   "why": "«Examen de paso» (1906): the Enutrof temple's coffin room down the ladder [-1,-4]; the twin bears the room's name, «Enutrof Temple», which the rule leaves out, and it took an arena of Amakna's village"
+  },
+  {
+   "map": 54537249,
+   "arena": 54539297,
+   "why": "The room's own board of 542: beside it in number and with the same floor (100% of the fight cells of both). The rule took 54535204."
+  },
+  {
+   "map": 104858115,
+   "arena": 104990211,
+   "why": "The room's own board of 162: beside it in number and with the same floor (90% of the fight cells of both). The rule took 104858373."
+  },
+  {
+   "map": 119015426,
+   "arena": 119018498,
+   "why": "The room's own board of 1998: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (89% of the fight cells of both). The rule took 99485190."
+  },
+  {
+   "map": 121899268,
+   "arena": 121902340,
+   "why": "The room's own board of 29, 30, 32, 33, 34, 35, 115, 116, 117, 118, 119, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 1289, 1290, 1291, 1292, 1293, 1332, 1430, 1434, 1435, 1436, 1437, 1446, 1447, 1448, 1449, 1450, 1451, 1452, 1453, 1454, 1455, 1518, 1519, 1520: beside it in number and with the same floor (98% of the fight cells of both). The rule took 121897226."
+  },
+  {
+   "map": 126618624,
+   "arena": 126618884,
+   "why": "The room's own board of 1477: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (93% of the fight cells of both). The rule took 126225168."
+  },
+  {
+   "map": 126878209,
+   "arena": 126878467,
+   "why": "The room's own board of 1481: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (86% of the fight cells of both). The rule took 126225168."
+  },
+  {
+   "map": 130287616,
+   "arena": 130287620,
+   "why": "The room's own board of 1513: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (82% of the fight cells of both). The rule took 130285572."
+  },
+  {
+   "map": 131863044,
+   "arena": 131865604,
+   "why": "The room's own board: beside it in number and with the same floor (100% of the fight cells of both). The rule took 131864580."
+  },
+  {
+   "map": 145228303,
+   "arena": 145359887,
+   "why": "The room's own board of 2078: beside it in number and with the same floor (92% of the fight cells of both). The rule took 145230859."
+  },
+  {
+   "map": 146146562,
+   "arena": 146146566,
+   "why": "The room's own board of 1584: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (89% of the fight cells of both). The rule took 145492227."
+  },
+  {
+   "map": 150214662,
+   "arena": 150209544,
+   "why": "The room's own board of 79, 1512: beside it in number and with the same floor (91% of the fight cells of both). The rule took 150208520."
+  },
+  {
+   "map": 152836096,
+   "arena": 152836100,
+   "why": "The room's own board of 1635: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (94% of the fight cells of both). The rule took 152830980."
+  },
+  {
+   "map": 153356292,
+   "arena": 153486336,
+   "why": "The room's own board: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (75% of the fight cells of both). The rule took 153885696."
+  },
+  {
+   "map": 154141187,
+   "arena": 154141190,
+   "why": "The room's own board: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (100% of the fight cells of both). The rule took 154144769."
+  },
+  {
+   "map": 168560642,
+   "arena": 168562690,
+   "why": "The room's own board of 1732, 1749: beside it in number and with the same floor (81% of the fight cells of both). The rule took 168691714."
+  },
+  {
+   "map": 168820748,
+   "arena": 168824844,
+   "why": "The room's own board: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (97% of the fight cells of both). The rule took 168953872."
+  },
+  {
+   "map": 170132486,
+   "arena": 170135046,
+   "why": "The room's own board of 1741: beside it in number and with the same floor (74% of the fight cells of both). The rule took 168691712."
+  },
+  {
+   "map": 171180034,
+   "arena": 171312642,
+   "why": "The room's own board of 1789: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (82% of the fight cells of both). The rule took 57149447."
+  },
+  {
+   "map": 173934340,
+   "arena": 173801732,
+   "why": "The room's own board of 1818: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (81% of the fight cells of both). The rule took 173937669."
+  },
+  {
+   "map": 173936388,
+   "arena": 173936391,
+   "why": "The room's own board of 1815: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (81% of the fight cells of both). The rule took 173937669."
+  },
+  {
+   "map": 175113218,
+   "arena": 175244802,
+   "why": "The room's own board of 1827, 1835: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (94% of the fight cells of both). The rule took 175114499."
+  },
+  {
+   "map": 175115264,
+   "arena": 175115523,
+   "why": "The room's own board of 1828: beside it in number and with the same floor (93% of the fight cells of both). The rule took 175114499."
+  },
+  {
+   "map": 176819459,
+   "arena": 176819463,
+   "why": "The room's own board: beside it in number and with the same floor (81% of the fight cells of both). The rule took 176822275."
+  },
+  {
+   "map": 178522112,
+   "arena": 178524672,
+   "why": "The room's own board of 527: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (75% of the fight cells of both). The rule took 178652674."
+  },
+  {
+   "map": 181403648,
+   "arena": 181403907,
+   "why": "The room's own board of 1876: beside it in number and with the same floor (91% of the fight cells of both). The rule took 181407236."
+  },
+  {
+   "map": 181404680,
+   "arena": 181407240,
+   "why": "The room's own board of 1865: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (79% of the fight cells of both). The rule took 180488704."
+  },
+  {
+   "map": 183501836,
+   "arena": 183504396,
+   "why": "The room's own board of 1909: beside it in number and with the same floor (75% of the fight cells of both). The rule took 183508996."
+  },
+  {
+   "map": 183769094,
+   "arena": 183769350,
+   "why": "The room's own board of 2202: beside it in number and with the same floor (97% of the fight cells of both). The rule took 183769347."
+  },
+  {
+   "map": 186646534,
+   "arena": 186779142,
+   "why": "The room's own board: beside it in number and with the same floor (100% of the fight cells of both). The rule took 186394112."
+  },
+  {
+   "map": 188483080,
+   "arena": 188615688,
+   "why": "The room's own board: beside it in number and with the same floor (90% of the fight cells of both). The rule took 188482063."
+  },
+  {
+   "map": 188486154,
+   "arena": 188487690,
+   "why": "The room's own board of 1960: beside it in number and with the same floor (85% of the fight cells of both). The rule took 188484111."
+  },
+  {
+   "map": 192676866,
+   "arena": 192808960,
+   "why": "The room's own board: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (76% of the fight cells of both). The rule took 192808964."
+  },
+  {
+   "map": 194775046,
+   "arena": 194775051,
+   "why": "The room's own board of 2019: beside it in number and with the same floor (81% of the fight cells of both). The rule took 194779140."
+  },
+  {
+   "map": 195297286,
+   "arena": 195432966,
+   "why": "The room's own board of 2041: beside it in number and with the same floor (84% of the fight cells of both). The rule took 195302659."
+  },
+  {
+   "map": 201590787,
+   "arena": 201590793,
+   "why": "The room's own board of 2111: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (81% of the fight cells of both). The rule took 201589769."
+  },
+  {
+   "map": 202899459,
+   "arena": 203032066,
+   "why": "The room's own board of 2121: beside it in number and with the same floor (92% of the fight cells of both). The rule took 203032068."
+  },
+  {
+   "map": 204212224,
+   "arena": 204212231,
+   "why": "The room's own board of 2135: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (85% of the fight cells of both). The rule took 184812557."
+  },
+  {
+   "map": 207356928,
+   "arena": 207357187,
+   "why": "The room's own board: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (93% of the fight cells of both). The rule took 209585672."
+  },
+  {
+   "map": 207619084,
+   "arena": 207750666,
+   "why": "The room's own board of 2198: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (81% of the fight cells of both). The rule took 209586692."
+  },
+  {
+   "map": 210764548,
+   "arena": 210767105,
+   "why": "The room's own board of 2201: beside it in number and with the same floor (99% of the fight cells of both). The rule took 210767108."
+  },
+  {
+   "map": 215222272,
+   "arena": 215222531,
+   "why": "The room's own board of 2409: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (73% of the fight cells of both). The rule took 200279299. The guide's picture shows the fight on the ruins (Dofus pour les noobs, «Au détour d'un rêve perdu»)."
+  },
+  {
+   "map": 219152644,
+   "arena": 219152647,
+   "why": "The room's own board: beside it in number, filed under the fight maps' subarea (1036) and with the same floor (95% of the fight cells of both). The rule took 213912836."
+  },
+  {
+   "map": 224922626,
+   "arena": 224925188,
+   "why": "The room's own board of 2479: beside it in number and with the same floor (93% of the fight cells of both). The rule took 224920834."
+  },
+  {
+   "map": 227278850,
+   "arena": 227282946,
+   "why": "The room's own board of 2473: beside it in number and with the same floor (72% of the fight cells of both). The rule took 227283972."
+  },
+  {
+   "map": 227279874,
+   "arena": 227283970,
+   "why": "The room's own board of 2473: beside it in number and with the same floor (78% of the fight cells of both). The rule took 227283972."
+  },
+  {
+   "map": 227280132,
+   "arena": 227283204,
+   "why": "The room's own board of 2472: beside it in number and with the same floor (78% of the fight cells of both). The rule took 227280896."
+  },
+  {
+   "map": 227280644,
+   "arena": 227284228,
+   "why": "The room's own board of 2472: beside it in number and with the same floor (84% of the fight cells of both). The rule took 227280896."
+  },
+  {
+   "map": 220201729,
+   "arena": 220201729,
+   "why": "Bonta Arena room: has its own combat placements matching the client's L preview; without this entry ResolveArenaMapId falls back to a generic Bonta city fight map"
+  },
+  {
+   "map": 220201730,
+   "arena": 220201730,
+   "why": "Bonta Arena room: has its own combat placements matching the client's L preview"
+  },
+  {
+   "map": 220202241,
+   "arena": 220202241,
+   "why": "Bonta Arena room: has its own combat placements matching the client's L preview"
+  },
+  {
+   "map": 220202242,
+   "arena": 220202242,
+   "why": "Bonta Arena room: has its own combat placements matching the client's L preview"
+  },
+  {
+   "map": 220332801,
+   "arena": 220332801,
+   "why": "Bonta Arena room: has its own combat placements matching the client's L preview"
+  },
+  {
+   "map": 220332802,
+   "arena": 220332802,
+   "why": "Bonta Arena room: has its own combat placements matching the client's L preview"
+  },
+  {
+   "map": 220333313,
+   "arena": 220333313,
+   "why": "Bonta Arena room: has its own combat placements matching the client's L preview"
+  },
+  {
+   "map": 220333314,
+   "arena": 220333314,
+   "why": "Bonta Arena room: has its own combat placements matching the client's L preview"
+  },
+  {
+   "map": 216793601,
+   "arena": 216929793,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216793610,
+   "arena": 216929795,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216794625,
+   "arena": 216929797,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216794627,
+   "arena": 216929799,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216794629,
+   "arena": 216929801,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216794630,
+   "arena": 216929793,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216794632,
+   "arena": 216929795,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216795141,
+   "arena": 216929797,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216795142,
+   "arena": 216929799,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216795653,
+   "arena": 216929801,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216795654,
+   "arena": 216929793,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216924673,
+   "arena": 216929795,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216924682,
+   "arena": 216929797,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216925697,
+   "arena": 216929799,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216925706,
+   "arena": 216929801,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216926723,
+   "arena": 216929793,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216926725,
+   "arena": 216929795,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216926727,
+   "arena": 216929797,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216926729,
+   "arena": 216929799,
+   "why": "Entrailles de Brâkmar"
+  },
+  {
+   "map": 216927751,
+   "arena": 216929801,
+   "why": "Entrailles de Brâkmar"
+  }
+ ],
+ "pools": [
+  {
+   "subArea": 10,
+   "arenas": [
+    88217867,
+    88217869,
+    88217871,
+    88217873,
+    88217875
+   ],
+   "why": "Amakna Village outdoor maps"
+  },
+  {
+   "subArea": 2,
+   "arenas": [
+    185992192,
+    185992194,
+    185992196,
+    185992198,
+    185992200
+   ],
+   "why": "Crackler Mountain outdoor maps"
+  }
+ ]
 }
